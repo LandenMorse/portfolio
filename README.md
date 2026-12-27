@@ -26,6 +26,7 @@ Every push to `main` deploys to GitHub Pages.
 | Fish, whale, plants, coral, clam | `src/life.js` |
 | Water, light, sand, bubbles | `src/water.js` |
 | Camera, clicks, navigation | `src/main.js` |
+| Sounds and volumes | `src/audio.js`; clips are made by `scripts/retro-audio.mjs`, sources in `public/audio/CREDITS.md` |
 | Models | `blender/build_models.py`, then see below |
 
 Each exhibit has its own link, for example `/#johncad`.

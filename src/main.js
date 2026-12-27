@@ -8,7 +8,7 @@ import { stopBody, wireMail } from './render-content.js';
 import { Bubbles, FOG, backdrop, groundY, lightShafts, rand, retro, seaFloor, specks, uTime } from './water.js';
 import { Fish, clam, farTikis, plants, reef, whale } from './life.js';
 import { buildExhibits } from './exhibits.js';
-import { blip, setSound } from './audio.js';
+import { bubble, dive, hover, setSound } from './audio.js';
 
 const $ = (id) => document.getElementById(id);
 const root = document.documentElement;
@@ -127,7 +127,7 @@ async function start() {
     const b = document.createElement('button');
     b.type = 'button'; b.textContent = s.label;
     b.onclick = () => go(s.id);
-    b.onpointerenter = () => blip(1);
+    b.onpointerenter = hover;
     $('tags').append(b);
     return { ...s, i, ex: exhibits.get(s.id), button: b };
   });
@@ -138,6 +138,7 @@ async function start() {
     const last = active;
     depart(it ? (last ? 2 : 1.7) : 1.5);
     active = it;
+    dive(it?.id ?? null);
     root.classList.toggle('focused', !!it);
     const panel = $('panel');
     panel.hidden = true;
@@ -153,7 +154,6 @@ async function start() {
       panel.focus({ preventScroll: true });
       const t = it.ex.target;
       bubbles.emit(t.x, Math.max(0.6, t.y - it.ex.radius * 0.5), t.z, 12, it.ex.radius * 0.4);
-      blip(5);
     } else last?.button.focus({ preventScroll: true });
     $('readout').textContent = it ? `${it.i + 1} of ${items.length}: ${it.label}` : idle();
     if (push) history.pushState(null, '', it ? `#${it.id}` : location.pathname + location.search);
@@ -216,7 +216,7 @@ async function start() {
     if (it && it !== active) return go(it.id);
     const p = ray.ray.at(active ? 5 : 14, new THREE.Vector3());
     p.y = Math.max(p.y, 0.6);
-    bubbles.emit(p.x, p.y, p.z, 9, 0.25); blip(4);
+    bubbles.emit(p.x, p.y, p.z, 9, 0.25); bubble(4);
     fish.lure.pos.copy(p); fish.lure.until = time + 4;
   });
 
