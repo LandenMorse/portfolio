@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Landen Morse | Aquarium Portfolio</title>
+  <meta name="description" content="Landen Morse is a high school senior and future computer engineer. Click around a sunken tiki reef to explore projects.">
+  <meta property="og:title" content="Landen Morse | Aquarium Portfolio">
+  <meta property="og:description" content="A clickable early 2000s aquarium full of projects.">
+  <meta property="og:image" content="https://landenmorse.github.io/aquarium-portfolio/preview.jpg">
+  <meta name="theme-color" content="#0b3d78">
+  <script>document.documentElement.classList.add('tank')</script>
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+</head>
+<body>
+  <canvas id="tank" aria-hidden="true"></canvas>
+
+  <div id="loader" role="status">
+    <p>Filling the tank</p>
+    <div class="bar"><i id="fill"></i></div>
+  </div>
+
+  <div id="ui" hidden>
+    <header id="nameplate">
+      <h1>Landen Morse</h1>
+      <p>High school senior. Future computer engineer.</p>
+    </header>
+
+    <nav id="tags" aria-label="Exhibits"></nav>
+    <svg id="leader" aria-hidden="true"><path /><circle r="5" /></svg>
+
+    <section id="panel" aria-labelledby="panel-title" tabindex="-1" hidden>
+      <div class="titlebar"><span id="panel-object"></span><button id="close" type="button" aria-label="Close and return to the reef">&#10005;</button></div>
+      <div class="screen">
+        <h2 id="panel-title"></h2>
+        <p class="meta" id="panel-meta"></p>
+        <div id="panel-body"></div>
+      </div>
+    </section>
+
+    <footer id="console">
+      <button id="prev" type="button" aria-label="Previous exhibit">&#9668;</button>
+      <output id="readout">Click anything with a tag</output>
+      <button id="next" type="button" aria-label="Next exhibit">&#9658;</button>
+      <span class="sep"></span>
+      <button id="sound" type="button" aria-pressed="false">Sound</button>
+      <button id="retro" type="button" aria-pressed="false" title="Render like it's 2001">640&times;480</button>
+      <button id="as-text" type="button">Text version</button>
+    </footer>
+  </div>
+
+  <main id="text"><button id="as-tank" type="button" class="gel" hidden>Back to the aquarium</button><!--text-version--></main>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
