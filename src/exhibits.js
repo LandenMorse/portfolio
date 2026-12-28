@@ -234,10 +234,10 @@ const builders = {
       });
       ctx.fillStyle = '#000'; ctx.fillRect(38, 172, 308, 28);
       ctx.fillStyle = '#5dff6a'; ctx.font = 'bold 17px "Courier New", monospace';
-      ctx.fillText(`VISITORS THIS YEAR: ${Math.min(7400, (n * 61) % 9800).toString().padStart(6, '0')}`, 48, 192);
+      ctx.fillText(`3 CLIENT SITES LAUNCHED${n % 8 < 4 ? '_' : ''}`, 48, 192);
       ctx.save(); ctx.beginPath(); ctx.rect(38, 206, 308, 48); ctx.clip();
       ctx.fillStyle = '#c0156e'; ctx.font = 'bold 21px "Trebuchet MS", sans-serif';
-      ctx.fillText('*** Django *** Next.js *** Python *** No GoDaddy! ***', 346 - ((n * 7) % 900), 236); ctx.restore();
+      ctx.fillText('*** Django *** Docker *** DigitalOcean *** Hand-coded! ***', 346 - ((n * 7) % 900), 236); ctx.restore();
       ctx.fillStyle = '#c3c3c3'; ctx.fillRect(0, 284, W, 28);
       ctx.fillStyle = '#1f8a36'; ctx.fillRect(4, 287, 62, 22);
       ctx.fillStyle = '#fff'; ctx.font = 'bold 14px Tahoma, sans-serif'; ctx.fillText('begin', 14, 303);
@@ -312,7 +312,7 @@ const builders = {
   },
 
   skills(scene) {
-    const names = ['Languages', 'Frameworks', 'Methods', 'Hardware'], colors = ['#48c9ff', '#ff7ac8', '#ffc64a', '#7dffb0'];
+    const names = ['Languages', 'Frameworks', 'Tools', 'Hardware'], colors = ['#48c9ff', '#ff7ac8', '#ffc64a', '#7dffb0'];
     const bell = new THREE.LatheGeometry(Array.from({ length: 25 }, (_, i) => {
       const a = (i / 24) * 2.0; return new THREE.Vector2(Math.sin(a) * (1 + 0.08 * Math.max(0, a - 1.5)), Math.cos(a) * 0.85);
     }), 40);

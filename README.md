@@ -3,7 +3,7 @@
 My resume as an early 2000s aquarium screensaver, built with three.js and Blender.
 Click a tagged object to swim up to it and read about that project.
 
-**Live:** https://landenmorse.github.io/aquarium-portfolio/
+**Live:** https://landenmorse.github.io/portfolio/
 
 ![The reef](public/preview.jpg)
 
