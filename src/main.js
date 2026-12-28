@@ -84,7 +84,7 @@ async function start() {
   };
   addEventListener('resize', resize); resize();
 
-  let active = null, pan = 0, panGoal = 0;
+  let active = null, pan = 0, panGoal = 0, reach = 0, looked = false; // reach: how far the reef runs past the screen edge
   const orbit = { yaw: 0, pitch: 0, gy: 0, gp: 0 };
   const pointer = new THREE.Vector2(), ndc = new THREE.Vector2(), ray = new THREE.Raycaster(), look = new THREE.Vector3(0, 4, 12);
   const pose = () => ({ pos: new THREE.Vector3(), at: new THREE.Vector3(), sx: 0, sy: 0 });
@@ -94,7 +94,7 @@ async function start() {
   function wanted(p) {
     if (!active) {
       const d = Math.min(25, Math.max(20, 15.6 / (halfTan * camera.aspect)));
-      const reach = Math.max(0, 13 - d * halfTan * camera.aspect);
+      reach = Math.max(0, 13 - d * halfTan * camera.aspect);
       panGoal = THREE.MathUtils.clamp(panGoal, -reach, reach);
       p.pos.set(pan + pointer.x * 0.9, 5.1 + pointer.y * 0.45, d);
       p.at.set(pan, 4.9, 0); p.sx = 0; p.sy = 22;
@@ -164,6 +164,7 @@ async function start() {
   $('prev').onclick = () => step(-1);
   $('next').onclick = () => step(1);
   $('close').onclick = () => go(null);
+  for (const [id, way] of [['look-left', -1], ['look-right', 1]]) $(id).onclick = () => { panGoal += way * 5; looked = true; };
   $('sound').onclick = (e) => { const on = e.currentTarget.getAttribute('aria-pressed') !== 'true'; e.currentTarget.setAttribute('aria-pressed', on); setSound(on); };
   $('retro').onclick = (e) => { lofi = !lofi; e.currentTarget.setAttribute('aria-pressed', lofi); canvas.classList.toggle('lofi', lofi); resize(); };
   const fromHash = () => go(location.hash.slice(1) || null, false);
@@ -199,7 +200,7 @@ async function start() {
       if (active) {
         orbit.gy = THREE.MathUtils.clamp(orbit.gy - dx * 0.006, -1, 1);
         orbit.gp = THREE.MathUtils.clamp(orbit.gp + dy * 0.004, -0.35, 0.6);
-      } else panGoal -= dx * 0.03;
+      } else { panGoal -= dx * 0.03; looked ||= reach > 0; }
     } else if (e.target === canvas && e.pointerType === 'mouse') {
       const it = under();
       canvas.classList.toggle('over', !!it && it !== active);
@@ -264,10 +265,14 @@ async function start() {
     camera.updateMatrixWorld();
     sky.position.copy(camera.position);
     ray.setFromCamera(pointer, camera); ray.ray.at(6, look);
-    overlay();
+    overlay(calm ? 1 : ease);
   }
 
-  function overlay() {
+  function overlay(ease) {
+    const more = !active && reach > 0.5;
+    $('look-left').hidden = !more || panGoal < 0.3 - reach;
+    $('look-right').hidden = !more || panGoal > reach - 0.3;
+    $('look-hint').hidden = !more || looked;
     if (active) {
       if (flight < 1) return;
       v.copy(active.ex.point ?? active.ex.target).project(camera);
@@ -282,12 +287,33 @@ async function start() {
       return;
     }
     const name = $('nameplate').getBoundingClientRect();
-    for (const { ex, button: b } of items) {
+    const floor = $('console').getBoundingClientRect().top - 6;
+    // boxes that tags must stay clear of; each placed tag joins the list
+    const taken = ['look-left', 'look-right', 'look-hint'].filter((id) => !$(id).hidden).map((id) => $(id).getBoundingClientRect());
+    const placed = items.map((it) => {
+      const { ex, button: b } = it;
       v.copy(ex.tag).project(camera);
-      const w = b.offsetWidth / 2, px = (v.x + 1) / 2 * W, x = Math.min(W - w - 6, Math.max(w + 6, px));
+      const w = b.offsetWidth / 2, h = b.offsetHeight, px = (v.x + 1) / 2 * W, x = Math.min(W - w - 6, Math.max(w + 6, px));
       const top = x - w < name.right ? name.bottom + 44 : 44; // stay clear of the nameplate
-      b.style.visibility = v.z > 1 || px < 10 || px > W - 10 ? 'hidden' : '';
-      b.style.transform = `translate(${x}px, ${Math.max(top, (1 - v.y) / 2 * H)}px) translate(-50%, -115%)`;
+      const hide = v.z > 1 || px < 10 || px > W - 10;
+      const y = Math.min(floor + h * 0.15, Math.max(top, (1 - v.y) / 2 * H)); // the box spans y - 1.15h to y - 0.15h
+      if (hide) it.nudge = undefined; else {
+        // nearest free height, leaning towards where the tag already is so it doesn't flip back and forth
+        const walls = taken.filter((t) => t.left < x + w + 3 && t.right > x - w - 3);
+        const free = (n) => walls.every((t) => y + n - h * 1.15 >= t.bottom + 2.9 || y + n - h * 0.15 <= t.top - 2.9);
+        const cost = (n) => Math.abs(n) + Math.abs(n - (it.nudge ?? 0)) / 2;
+        const goal = [0, ...walls.flatMap((t) => [t.top - 3 + h * 0.15 - y, t.bottom + 3 + h * 1.15 - y])]
+          .filter((n) => free(n) && y + n >= Math.min(top, y) && y + n <= floor + h * 0.15)
+          .sort((a, c) => cost(a) - cost(c))[0] ?? 0;
+        taken.push({ left: x - w, right: x + w, top: y + goal - h * 1.15, bottom: y + goal - h * 0.15 });
+        it.nudge = it.nudge === undefined ? goal : it.nudge + (goal - it.nudge) * ease;
+      }
+      return [b, hide, x, y, it.nudge ?? 0];
+    });
+    for (const [b, hide, x, y, nudge] of placed) {
+      b.style.visibility = hide ? 'hidden' : '';
+      b.style.transform = `translate(${x}px, ${y + nudge}px) translate(-50%, -115%)`;
+      b.style.setProperty('--stem', `${13 + Math.max(0, Math.round(-nudge))}px`); // raised tags still reach their exhibit
     }
   }
 
